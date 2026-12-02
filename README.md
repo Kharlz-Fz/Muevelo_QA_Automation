@@ -29,7 +29,7 @@
 
 ---
 
-> [!IMPORTANT]
+> [!IMPORTANT] Atencion:
 > **Contexto Simon:** Este repositorio contiene pruebas sobre entornos internos de Muevelo. Las credenciales y URLs de los ambientes están sujetas a las políticas de seguridad de la organización y **nunca** deben subirse al repositorio. El archivo `.env` está excluido en `.gitignore`.
 
 ## Descripción General
@@ -87,9 +87,6 @@ La regresión está en [`tests/integration/basics.spec.ts`](tests/integration/ba
    USER_EMAIL=
    USER_PASSWORD=
 
-   # Usuario cliente
-   CLIENT_EMAIL=
-   CLIENT_PASSWORD=
    ```
 5. **Ejecutar la regresión:**
    ```bash
@@ -97,7 +94,7 @@ La regresión está en [`tests/integration/basics.spec.ts`](tests/integration/ba
    ```
    Al terminar, la consola muestra la ruta del informe PDF generado en `pdf-report/`.
 
-> [!NOTE]
+> [!NOTE] Nota:
 > `BASE_URL` es obligatoria: si falta, las pruebas fallan con el mensaje `Falta la variable de entorno BASE_URL en el archivo .env`. Las credenciales de administrador y cliente están reservadas para los flujos autenticados que aún no se automatizan.
 
 ---
@@ -129,7 +126,7 @@ La regresión está en [`tests/integration/basics.spec.ts`](tests/integration/ba
 └── package.json
 ```
 
-> [!TIP]
+> [!TIP] Ten en cuenta:
 > Guarda en `data/` solo archivos que consumen las pruebas. Las imágenes y recursos de documentación van en `docs/media/`.
 
 ---
@@ -146,7 +143,7 @@ La regresión está en [`tests/integration/basics.spec.ts`](tests/integration/ba
 | `npx playwright test --debug` | Modo depuración con Playwright Inspector |
 | `npx playwright codegen [BASE_URL]` | Graba interacciones y genera código |
 
-> [!WARNING]
+> [!WARNING] **ATENCIÓN**
 > `npx playwright test` sin ruta ejecuta también `tests/jobs/forms.spec.ts`, que repite los mismos flujos: el informe saldría duplicado. Para la regresión usa siempre `npm run regresion`.
 
 ### Configuración relevante (`playwright.config.ts`)
@@ -160,7 +157,7 @@ La regresión está en [`tests/integration/basics.spec.ts`](tests/integration/ba
 | `trace` | `on-first-retry` | El trace se genera solo al reintentar, es decir, en CI |
 | `reporter` | `html` + `pdf-reporter` | Reporte interactivo para el equipo técnico e informe PDF para negocio |
 
-> [!IMPORTANT]
+> [!IMPORTANT] **IMPORTANTE**
 > El ambiente falla con envíos simultáneos. Por eso `basics.spec.ts` usa `test.describe.configure({ mode: "default" })`: los escenarios corren **uno a la vez y en orden**, y si uno falla los siguientes se ejecutan igual (a diferencia de `describe.serial`, que los omitiría).
 
 ### Ejecutar contra otro ambiente
@@ -220,10 +217,10 @@ En **Settings → Secrets and variables → Actions**:
 | Tipo | Nombre | Uso |
 |------|--------|-----|
 | Secret | `BASE_URL` | **Obligatorio.** URL del ambiente de pruebas |
-| Secret | `USER_EMAIL`, `USER_PASSWORD`, `CLIENT_EMAIL`, `CLIENT_PASSWORD` | Reservados para flujos autenticados |
+| Secret | `USER_EMAIL`, `USER_PASSWORD` | Reservados para flujos autenticados |
 | Variable | `AMBIENTE` | Nombre del ambiente en el informe (p. ej. `UAT`). Necesario si `BASE_URL` no contiene el nombre del ambiente |
 
-> [!WARNING]
+> [!WARNING] **ATENCIÓN**
 > Si el ambiente solo es accesible desde la red corporativa, los runners de GitHub no pueden alcanzarlo y todas las pruebas fallarán por tiempo agotado. Se requiere un *self-hosted runner* dentro de la red o una URL pública (p. ej. zrok) en el secreto `BASE_URL`.
 
 ---
@@ -285,4 +282,4 @@ Si la historia es nueva, agrega su *Como / Quiero / Para* en [`reporters/reporte
 
 ## Contacto
 
-**Equipo QA – Simon** · [correo o canal de Slack/Teams]
+**Equipo QA – Simon** [Pregunta por el respectivo QA o Dev responsable]
