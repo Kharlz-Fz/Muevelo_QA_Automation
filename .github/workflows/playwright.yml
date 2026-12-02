@@ -1,0 +1,86 @@
+name: Regresión Muevelo (informe PDF)
+
+# Ejecución manual desde la pestaña Actions → "Regresión Muevelo (informe PDF)" → "Run workflow".
+# No se dispara con push/PR porque las pruebas envían formularios reales al ambiente de pruebas.
+on:
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: "Versión de la APP (aparece en el encabezado del informe)"
+        required: false
+        default: "N/D"
+      release:
+        description: "Release / historias de usuario (aparece en el encabezado del informe)"
+        required: false
+        default: "N/D"
+
+# Evita dos regresiones simultáneas contra el ambiente (falla con envíos en paralelo)
+concurrency:
+  group: regresion-muevelo
+  cancel-in-progress: false
+
+jobs:
+  regresion:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    env:
+      # Configurados en Settings → Secrets and variables → Actions
+      BASE_URL: ${{ secrets.BASE_URL }}
+      USER_EMAIL: ${{ secrets.USER_EMAIL }}
+      USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+      CLIENT_EMAIL: ${{ secrets.CLIENT_EMAIL }}
+      CLIENT_PASSWORD: ${{ secrets.CLIENT_PASSWORD }}
+      # Datos del encabezado del informe
+      # AMBIENTE: variable del repositorio (p. ej. "UAT"); útil si BASE_URL es una URL de zrok
+      AMBIENTE: ${{ vars.AMBIENTE }}
+      APP_VERSION: ${{ inputs.app_version }}
+      RELEASE: ${{ inputs.release }}
+      # Hora de Colombia en el informe (los servidores de GitHub usan UTC)
+      TZ: America/Bogota
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar navegador Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar regresión
+        run: npm run regresion
+
+      - name: Publicar informe PDF
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-regresion-${{ github.run_number }}
+          path: pdf-report/*.pdf
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Publicar reporte HTML de Playwright (equipo técnico)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_number }}
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Resumen de la ejecución
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "## Regresión Muevelo #${{ github.run_number }}"
+            echo ""
+            echo "- Ejecutado por: **${{ github.actor }}**"
+            echo "- Versión de la APP: ${{ inputs.app_version }} · Release: ${{ inputs.release }}"
+            echo ""
+            echo "El informe PDF está en la sección **Artifacts** al final de esta página"
+            echo "(\`informe-regresion-${{ github.run_number }}\`). Disponible durante 7 días."
+          } >> "$GITHUB_STEP_SUMMARY"
