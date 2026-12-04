@@ -36,7 +36,7 @@ export const reporteConfig = {
   // Sección 6. Observaciones y cierre
   observaciones: {
     fueraDeAlcance:
-      "Inicio de sesión y módulo administrador: en desarrollo, no desplegados en el ambiente de pruebas.",
+      "Inicio de sesión y módulo administrador: desplegados, pero solo accesibles con cuentas con permisos correspondientes.",
     riesgos:
       "Los formularios se envían con datos ficticios al ambiente de pruebas. El ambiente puede requerir red corporativa.",
     anexos: "Reporte HTML de Playwright (playwright-report/), trazas (test-results/) y este PDF.",

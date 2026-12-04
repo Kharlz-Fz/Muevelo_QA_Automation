@@ -21,6 +21,7 @@ test('Formulario Muevelo Requisitos Base', async ({ page }) => {
   await newFormIf(page, 2, 8, true, 4, false);
 });
 
-test('Formulario Muevelo Referido', async ({ page }) => {
-  await newFormRefer(page);
-});
+// Modulo deshabilitado temporalmente por ajustes
+// test('Formulario Muevelo Referido', async ({ page }) => {
+//   await newFormRefer(page);
+// });

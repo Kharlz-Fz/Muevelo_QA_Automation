@@ -1,5 +1,6 @@
 import { test } from '@playwright/test';
 import { newFormCar, newFormIf, newFormRefer } from '../jobs/forms';
+import { pausaEntreFlujos } from '../helpers/acciones';
 
 /**
  * Datos del escenario para el informe PDF:
@@ -19,6 +20,12 @@ test.describe("Flujos basicos, Muevelo", () => {
     // Un flujo a la vez y en orden (el ambiente falla con envíos simultáneos),
     // pero si uno falla los siguientes se ejecutan igual (a diferencia de describe.serial).
     test.describe.configure({ mode: "default" });
+
+    // Pausa tras cada flujo: el sitio bloquea envíos muy seguidos ("demasiadas solicitudes").
+    // Se ajusta con PAUSA_ENTRE_FLUJOS_S (0 = sin pausa). Si aun así aparece el aviso, clicEnviar espera y reenvía.
+    test.afterEach(async () => {
+      await pausaEntreFlujos();
+    });
 
     test('Formulario Muevelo para Conductor, Carro 1 y 24 cuotas', escenario('MUV-001', 'Cotización de vehículo'), async ({ page }) => {
       await newFormCar(page, 1, 1, 24);
@@ -40,8 +47,9 @@ test.describe("Flujos basicos, Muevelo", () => {
       await newFormIf(page, 2, 8, true, 4, false);
     });
 
-    test('Formulario Muevelo para Referido', escenario('MUV-006', 'Referidos'), async ({ page }) => {
-      await newFormRefer(page);
-    });
+    // Modulo deshabilitado temporalmente por ajustes
+    // test('Formulario Muevelo para Referido', escenario('MUV-006', 'Referidos'), async ({ page }) => {
+    //   await newFormRefer(page);
+    // });
 
 });

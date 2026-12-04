@@ -229,7 +229,8 @@ En **Settings → Secrets and variables → Actions**:
 
 ### Buenas prácticas
 * Priorizar selectores accesibles: `getByRole`, `getByLabel`, `getByTestId`.
-* Evitar esperas fijas (`waitForTimeout`); usar las aserciones con auto-espera de Playwright. La única excepción es `clicEnviar()`, para botones que la página bloquea mientras valida el formulario.
+* Evitar esperas fijas (`waitForTimeout`); usar las aserciones con auto-espera de Playwright. Las excepciones están en `tests/helpers/acciones.ts`: `clicEnviar()`, para botones que la página bloquea mientras valida el formulario, y las esperas por el límite de solicitudes (ver abajo).
+* **Límite de solicitudes del sitio:** si se envían formularios muy seguidos, la página muestra *"Hiciste demasiadas solicitudes seguidas"*. Para evitarlo hay una pausa tras cada flujo (`PAUSA_ENTRE_FLUJOS_S`, 20 s por defecto, `0` para quitarla). Si el aviso aparece igual, `clicEnviar()` espera (`ESPERA_LIMITE_S`, 65 s por defecto) y reenvía hasta 2 veces; si sigue bloqueado, el informe lo indica como bloqueo del ambiente y no como error del formulario.
 * Cada prueba debe ser independiente y no depender del orden de ejecución.
 * Leer la configuración desde `tests/helpers/env.ts` y no escribir URLs ni credenciales en el código.
 * Separar los pasos reutilizables (`[flujo].ts`) de los casos de prueba (`[flujo].spec.ts`).
@@ -276,7 +277,7 @@ Si la historia es nueva, agrega su *Como / Quiero / Para* en [`reporters/reporte
 ## Próximos pasos
 
 * Habilitar la ejecución en GitHub Actions contra el ambiente de pruebas (*self-hosted runner* o URL pública).
-* Automatizar el inicio de sesión y el módulo administrador cuando estén desplegados en el ambiente de pruebas.
+* Automatizar el inicio de sesión y el módulo administrador cuando se tengan disponibles las cuentas con permisos correspondientes.
 
 ---
 
